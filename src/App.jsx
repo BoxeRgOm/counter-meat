@@ -2,12 +2,16 @@ import { useState } from 'react';
 import data from './items.json';
 import ItemRow from './ItemRow.jsx';
 
-const { tabs } = data;
+// 품목은 "이름" 문자열 또는 { name, perBox } 객체 모두 허용
+const tabs = data.tabs.map((t) => ({
+  ...t,
+  items: t.items.map((it) => (typeof it === 'string' ? { name: it } : it)),
+}));
 
 // { cold: {닭안심: 0, ...}, frozen: {...} }
 const initialCounts = () =>
   Object.fromEntries(
-    tabs.map((t) => [t.id, Object.fromEntries(t.items.map((name) => [name, 0]))])
+    tabs.map((t) => [t.id, Object.fromEntries(t.items.map((it) => [it.name, 0]))])
   );
 
 export default function App() {
@@ -46,10 +50,11 @@ export default function App() {
         <button id="refresh" onClick={reset}>refresh</button>
       </header>
       <ul>
-        {active.items.map((name) => (
+        {active.items.map(({ name, perBox }) => (
           <ItemRow
             key={name}
             name={name}
+            perBox={perBox}
             count={counts[activeId][name]}
             onChange={(d) => change(name, d)}
           />
