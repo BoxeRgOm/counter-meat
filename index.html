@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="정육 카운터">
+<title>정육 카운터</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    background: #f2f2f7; color: #111;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; touch-action: manipulation;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: #f2f2f7;
+  }
+  .tabs { display: flex; background: #e3e3e8; border-radius: 10px; padding: 3px; }
+  .tab {
+    border: 0; background: transparent; font-size: 17px; font-weight: 600;
+    padding: 8px 22px; border-radius: 8px; color: #555; font-family: inherit;
+  }
+  .tab.active { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  #tab-cold.active { color: #0a6cff; }
+  #tab-frozen.active { color: #0a6cff; }
+  #refresh {
+    border: 0; background: #fff; color: #ff3b30; font-size: 16px; font-weight: 600;
+    padding: 10px 16px; border-radius: 10px; font-family: inherit;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  #refresh:active { background: #eee; }
+  ul { list-style: none; margin: 0; padding: 4px 14px 40px; }
+  li {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; padding: 10px 12px 10px 16px; margin-bottom: 8px;
+    border-radius: 14px;
+  }
+  .name { font-size: 18px; font-weight: 600; flex: 1; min-width: 0; }
+  .ctrl { display: flex; align-items: center; gap: 4px; }
+  .ctrl button {
+    width: 48px; height: 48px; border-radius: 50%; border: 0;
+    font-size: 28px; line-height: 1; font-weight: 500; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .minus { background: #e9e9ee; color: #333; }
+  .plus { background: #0a84ff; color: #fff; }
+  .ctrl button:active { opacity: .6; transform: scale(.94); }
+  .count { min-width: 44px; text-align: center; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .count.zero { color: #bbb; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tabs">
+    <button class="tab active" id="tab-cold" data-tab="cold">냉장</button>
+    <button class="tab" id="tab-frozen" data-tab="frozen">냉동</button>
+  </div>
+  <button id="refresh">refresh</button>
+</header>
+<ul id="list"></ul>
+
+<script>
+const ITEMS = {
+  cold: ["닭안심","닭다리살","닭가슴살","윗날개","아랫날개","닭다리","오리","닭도리탕","영계두마리","통닭두마리","토종닭"],
+  frozen: ["스페인 대패 삼겹","미국산 LA갈비","호주산 LA갈비","본갈비","포갈비","스지","우족","사골","척아이롤로스","미국산 차돌박이","이베리코 대패","한우 돌돌말이"]
+};
+const counts = {};
+for (const t in ITEMS) counts[t] = ITEMS[t].map(() => 0);
+let tab = "cold";
+
+const list = document.getElementById("list");
+
+function render() {
+  list.innerHTML = "";
+  ITEMS[tab].forEach((name, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="name"></span>
+      <div class="ctrl">
+        <button class="minus" aria-label="빼기">−</button>
+        <span class="count"></span>
+        <button class="plus" aria-label="더하기">+</button>
+      </div>`;
+    li.querySelector(".name").textContent = name;
+    const cnt = li.querySelector(".count");
+    const show = () => {
+      cnt.textContent = counts[tab][i];
+      cnt.classList.toggle("zero", counts[tab][i] === 0);
+    };
+    li.querySelector(".plus").onclick = () => { counts[tab][i]++; show(); };
+    li.querySelector(".minus").onclick = () => { if (counts[tab][i] > 0) counts[tab][i]--; show(); };
+    show();
+    list.appendChild(li);
+  });
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+  render();
+});
+
+document.getElementById("refresh").onclick = () => {
+  if (!confirm("모든 수량을 초기화할까요?")) return;
+  for (const t in counts) counts[t].fill(0);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
