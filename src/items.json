@@ -29,17 +29,20 @@
           "perBox": 6
         },
         {
-          "name": "오리"
+          "name": "오리",
+          "perBox": 4
         },
         {
           "name": "닭도리탕",
           "perBox": 4
         },
         {
-          "name": "영계두마리"
+          "name": "영계두마리",
+          "perBox": 6
         },
         {
-          "name": "통닭두마리"
+          "name": "통닭두마리",
+          "perBox": 4
         },
         {
           "name": "토종닭"
@@ -63,7 +66,8 @@
           "perBox": 6
         },
         {
-          "name": "본갈비"
+          "name": "본갈비",
+          "perBox": 9
         },
         {
           "name": "포갈비"
@@ -73,10 +77,12 @@
           "perBox": 9
         },
         {
-          "name": "우족"
+          "name": "우족",
+          "perBox": 9
         },
         {
-          "name": "사골"
+          "name": "사골",
+          "perBox": 9
         },
         {
           "name": "척아이롤로스"
